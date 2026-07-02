@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SB Tech Labs · Stores</title>
+<style>
+:root{
+  --color-primary:#1e40af;--color-primary-light:#3b82f6;--color-primary-dark:#1e3a8a;
+  --color-accent:#0891b2;--color-accent-light:#06b6d4;
+  --color-white:#fff;--color-bg-light:#f0f9ff;
+  --color-gray-50:#f9fafb;--color-gray-100:#f3f4f6;--color-gray-200:#e5e7eb;--color-gray-300:#d1d5db;
+  --color-gray-400:#9ca3af;--color-gray-500:#6b7280;--color-gray-600:#4b5563;--color-gray-700:#374151;--color-gray-900:#111827;
+  --color-success:#10b981;--color-error:#ef4444;
+  --font-family-heading:-apple-system,blinkmacsystemfont,"Segoe UI",roboto,sans-serif;
+  --font-family-body:-apple-system,blinkmacsystemfont,"Segoe UI",roboto,sans-serif;
+  --font-weight-normal:400;--font-weight-medium:500;--font-weight-semibold:600;--font-weight-bold:700;
+  --line-height-tight:1.2;--line-height-normal:1.6;--line-height-loose:1.8;
+  --space-4:4px;--space-8:8px;--space-12:12px;--space-16:16px;--space-24:24px;--space-32:32px;--space-48:48px;--space-64:64px;
+  --radius-sm:4px;--radius-base:8px;--radius-lg:12px;--radius-xl:16px;--radius-full:50%;
+  --shadow-sm:0 1px 2px rgb(0 0 0 / 5%);--shadow-md:0 4px 6px rgb(0 0 0 / 10%);--shadow-lg:0 10px 15px rgb(0 0 0 / 10%);--shadow-xl:0 20px 25px rgb(0 0 0 / 10%);
+  --transition-fast:.15s ease;--transition-normal:.3s ease;--transition-slow:.5s ease;
+  --container-width:1200px;--nav-height:80px;
+  --store-accent:#1e40af;
+}
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+body{font-family:var(--font-family-body);font-size:16px;line-height:var(--line-height-normal);color:var(--color-gray-900);background:var(--color-white);display:flex;flex-direction:column;min-height:100vh}
+main{flex:1}
+h1,h2,h3,h4{font-family:var(--font-family-heading);font-weight:var(--font-weight-bold);line-height:var(--line-height-tight);color:var(--color-primary)}
+h1{font-size:40px}h2{font-size:32px}h3{font-size:20px}h4{font-size:18px}
+p{color:var(--color-gray-600)}
+a{color:var(--color-primary);text-decoration:none;transition:color var(--transition-normal)}
+a:hover{color:var(--color-primary-light)}
+.container{max-width:var(--container-width);margin:0 auto;padding:0 var(--space-48);width:100%}
+.section{padding:var(--space-64) 0}
+
+.button{display:inline-block;padding:var(--space-16) var(--space-32);background:var(--color-primary);color:#fff;border-radius:var(--radius-lg);font-weight:var(--font-weight-semibold);font-size:16px;border:none;cursor:pointer;transition:all var(--transition-normal);text-align:center}
+.button:hover{background:var(--color-primary-light);transform:translateY(-2px);box-shadow:var(--shadow-lg);color:#fff}
+.button.block{width:100%}
+.button.secondary{background:transparent;color:var(--color-primary);border:2px solid var(--color-primary)}
+.button.secondary:hover{background:var(--color-bg-light);color:var(--color-primary);transform:none;box-shadow:none}
+
+.nav{position:sticky;top:0;z-index:50;height:var(--nav-height);background:rgb(255 255 255 / 92%);backdrop-filter:blur(8px);border-bottom:1px solid var(--color-gray-200)}
+.nav .container{display:flex;align-items:center;justify-content:space-between;height:100%}
+.brand{display:flex;align-items:center;gap:var(--space-12);font-weight:var(--font-weight-bold);color:var(--color-primary);font-size:18px}
+.brand .mark{width:34px;height:34px;border-radius:var(--radius-base);background:linear-gradient(135deg,var(--color-primary),var(--color-accent));display:grid;place-items:center;color:#fff;font-size:15px}
+.brand .store{font-weight:var(--font-weight-medium);color:var(--color-gray-400);font-size:13px;letter-spacing:.04em;text-transform:uppercase;border-left:1px solid var(--color-gray-300);padding-left:var(--space-12)}
+.nav-links{display:flex;align-items:center;gap:var(--space-32)}
+.nav-links a{color:var(--color-gray-700);font-weight:var(--font-weight-medium)}
+.nav-links a:hover{color:var(--color-primary)}
+.nav-actions{display:flex;align-items:center;gap:var(--space-24)}
+.acct-link{color:var(--color-gray-700);font-weight:500}
+.icon-btn{position:relative;color:var(--color-gray-700);display:grid;place-items:center}
+.cart-count{position:absolute;top:-8px;right:-10px;min-width:18px;height:18px;padding:0 5px;border-radius:var(--radius-full);background:var(--store-accent);color:#fff;font-size:11px;font-weight:var(--font-weight-bold);display:grid;place-items:center}
+
+/* hub landing */
+.hub-hero{background:linear-gradient(135deg,var(--color-bg-light) 0%,var(--color-white) 100%);padding:var(--space-64) 0 var(--space-48)}
+.hub-hero .eyebrow{font-size:13px;font-weight:var(--font-weight-semibold);letter-spacing:.06em;text-transform:uppercase;color:var(--color-accent);margin-bottom:var(--space-12)}
+.hub-hero h1{font-size:46px;margin-bottom:var(--space-16);max-width:16ch}
+.hub-hero p{max-width:60ch;font-size:18px}
+.stores{padding:var(--space-48) 0 var(--space-64)}
+.store-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--space-24)}
+.store-card{border:1px solid var(--color-gray-200);border-radius:var(--radius-lg);overflow:hidden;background:#fff;transition:all var(--transition-normal);display:flex;flex-direction:column}
+.store-card:hover{box-shadow:var(--shadow-lg);transform:translateY(-4px);color:inherit}
+.store-card .band{height:8px}
+.store-card .sc-body{padding:var(--space-24);display:flex;flex-direction:column;gap:var(--space-12);flex:1}
+.store-card .sc-top{display:flex;align-items:center;justify-content:space-between}
+.store-card .sc-name{font-family:var(--font-family-heading);font-weight:var(--font-weight-bold);font-size:20px;color:var(--color-gray-900)}
+.store-card .sc-tag{font-size:11px;font-weight:var(--font-weight-semibold);text-transform:uppercase;letter-spacing:.04em;padding:2px 8px;border-radius:var(--radius-full);background:var(--color-gray-100);color:var(--color-gray-500)}
+.store-card .sc-desc{color:var(--color-gray-500);font-size:14px;flex:1}
+.store-card .sc-foot{display:flex;align-items:center;justify-content:space-between;font-size:14px}
+.store-card .sc-count{color:var(--color-gray-400)}
+.store-card .sc-enter{font-weight:var(--font-weight-semibold)}
+
+/* course card */
+.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--space-24)}
+.course-card{border:1px solid var(--color-gray-200);border-radius:var(--radius-lg);overflow:hidden;background:#fff;transition:all var(--transition-normal);display:flex;flex-direction:column}
+.course-card:hover{box-shadow:var(--shadow-lg);transform:translateY(-4px);color:inherit}
+.course-card .cc-cover{aspect-ratio:16/10;background:linear-gradient(135deg,var(--color-primary),var(--color-accent));display:grid;place-items:center;color:#fff;font-weight:var(--font-weight-bold);text-align:center;padding:var(--space-16);font-size:17px;position:relative}
+.course-card .cc-cover .fmt{position:absolute;top:var(--space-12);right:var(--space-12);font-size:11px;font-weight:var(--font-weight-semibold);background:rgb(255 255 255 / 22%);padding:2px 8px;border-radius:var(--radius-full)}
+.course-card .cc-body{padding:var(--space-24);display:flex;flex-direction:column;gap:var(--space-8);flex:1}
+.course-card .cc-badge{font-size:11px;font-weight:var(--font-weight-semibold);color:var(--store-accent);text-transform:uppercase;letter-spacing:.04em}
+.course-card h4{color:var(--color-gray-900)}
+.course-card .cc-desc{font-size:14px;color:var(--color-gray-500)}
+.course-card .cc-meta{font-size:12px;color:var(--color-gray-400)}
+.course-card .cc-foot{margin-top:auto;padding-top:var(--space-16);display:flex;align-items:center;justify-content:space-between}
+.course-card .cc-price{font-weight:var(--font-weight-bold);color:var(--color-primary)}
+.course-card .cc-price .from{font-weight:var(--font-weight-normal);color:var(--color-gray-400);font-size:12px}
+.course-card .cc-price .was{color:var(--color-gray-400);text-decoration:line-through;font-weight:var(--font-weight-normal);font-size:13px;margin-left:4px}
+.course-card .cc-view{font-weight:var(--font-weight-semibold);color:var(--color-primary)}
+.empty{grid-column:1/-1;text-align:center;color:var(--color-gray-500);padding:var(--space-48)}
+
+/* PLP */
+.plp-hero{background:linear-gradient(135deg,var(--color-bg-light) 0%,var(--color-white) 100%);padding:var(--space-48) 0}
+.plp-hero .crumb{font-size:14px;color:var(--color-gray-500);margin-bottom:var(--space-12)}
+.plp-hero .eyebrow{font-size:13px;font-weight:var(--font-weight-semibold);letter-spacing:.06em;text-transform:uppercase;color:var(--store-accent);margin-bottom:var(--space-12)}
+.plp-hero h1{margin-bottom:var(--space-12)}
+.plp-hero p{max-width:60ch;font-size:18px}
+.filters{border-bottom:1px solid var(--color-gray-200);background:#fff;padding:var(--space-24) 0}
+.filter-group{display:flex;align-items:center;gap:var(--space-12);flex-wrap:wrap;margin-bottom:var(--space-12)}
+.filter-group:last-child{margin-bottom:0}
+.filter-group .fl{font-size:12px;font-weight:var(--font-weight-semibold);text-transform:uppercase;letter-spacing:.05em;color:var(--color-gray-400);min-width:62px}
+.pill{padding:var(--space-8) var(--space-16);border:1px solid var(--color-gray-300);background:#fff;color:var(--color-gray-700);border-radius:var(--radius-full);font-size:14px;font-weight:var(--font-weight-medium);cursor:pointer;transition:all var(--transition-fast)}
+.pill:hover{border-color:var(--store-accent);color:var(--store-accent)}
+.pill.active{background:var(--store-accent);border-color:var(--store-accent);color:#fff}
+.results{padding:var(--space-48) 0 var(--space-64)}
+.results-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:var(--space-24)}
+.results-head .count{color:var(--color-gray-500);font-size:14px}
+
+/* PDP */
+.breadcrumb{padding:var(--space-24) 0 0}
+.breadcrumb ol{list-style:none;display:flex;gap:var(--space-8);flex-wrap:wrap;font-size:14px;color:var(--color-gray-500)}
+.breadcrumb a{color:var(--color-gray-500)}
+.breadcrumb li::after{content:"/";margin-left:var(--space-8);color:var(--color-gray-300)}
+.breadcrumb li:last-child::after{content:""}
+.product-detail{display:grid;grid-template-columns:1.05fr 1fr;gap:var(--space-48);padding:var(--space-32) 0 var(--space-64)}
+.product-gallery{border-radius:var(--radius-xl);overflow:hidden;box-shadow:var(--shadow-md);background:var(--color-bg-light);aspect-ratio:16/11;position:relative}
+.product-gallery .cover{width:100%;height:100%;background:linear-gradient(135deg,var(--color-primary-dark),var(--color-accent));display:grid;place-items:center;color:#fff}
+.product-gallery .cover .k{font-size:13px;letter-spacing:.18em;text-transform:uppercase;opacity:.85}
+.product-gallery .cover .big{font-size:32px;font-weight:var(--font-weight-bold);margin-top:var(--space-8);max-width:80%;text-align:center;line-height:1.15}
+.product-gallery .play{position:absolute;left:var(--space-24);bottom:var(--space-24);background:rgb(255 255 255 / 90%);color:var(--color-primary);padding:var(--space-8) var(--space-16);border-radius:var(--radius-full);font-size:14px;font-weight:var(--font-weight-semibold)}
+.badges{display:flex;gap:var(--space-8);flex-wrap:wrap;margin-bottom:var(--space-16)}
+.badge{font-size:12px;font-weight:var(--font-weight-semibold);padding:var(--space-4) var(--space-12);border-radius:var(--radius-full)}
+.badge.level{background:var(--color-bg-light);color:var(--color-accent)}
+.badge.format{background:var(--color-gray-100);color:var(--color-gray-600)}
+.product-info h1{margin-bottom:var(--space-12)}
+.subtitle{font-size:18px;color:var(--color-gray-600);margin-bottom:var(--space-24)}
+.meta-row{display:flex;gap:var(--space-32);padding:var(--space-16) 0;border-top:1px solid var(--color-gray-200);border-bottom:1px solid var(--color-gray-200);margin-bottom:var(--space-24)}
+.meta-row .m .l{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--color-gray-400)}
+.meta-row .m .v{font-weight:var(--font-weight-semibold);color:var(--color-gray-900);margin-top:2px}
+.variant-group{margin-bottom:var(--space-24)}
+.variant-group .gl{font-size:13px;font-weight:var(--font-weight-semibold);text-transform:uppercase;letter-spacing:.05em;color:var(--color-gray-500);margin-bottom:var(--space-12)}
+.tiers{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--space-12)}
+.tier{border:2px solid var(--color-gray-200);border-radius:var(--radius-lg);padding:var(--space-16);cursor:pointer;transition:all var(--transition-fast);background:#fff}
+.tier:hover{border-color:var(--color-primary-light)}
+.tier.active{border-color:var(--store-accent);background:var(--color-bg-light)}
+.tier .tn{font-weight:var(--font-weight-bold);color:var(--color-gray-900)}
+.tier .td{font-size:13px;color:var(--color-gray-500);margin-top:2px}
+.tier .tp{margin-top:var(--space-8);font-weight:var(--font-weight-semibold);color:var(--color-primary)}
+.price-row{display:flex;align-items:baseline;gap:var(--space-12);margin-bottom:var(--space-24);min-height:40px}
+.price{font-size:34px;font-weight:var(--font-weight-bold);color:var(--color-gray-900)}
+.compare{font-size:18px;color:var(--color-gray-400);text-decoration:line-through}
+.save{font-size:13px;font-weight:var(--font-weight-semibold);color:var(--color-success);background:rgb(16 185 129 / 10%);padding:var(--space-4) var(--space-12);border-radius:var(--radius-full)}
+.cta-row{display:flex;gap:var(--space-12)}
+.cta-row .button{flex:1}
+.learn ul{list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:var(--space-16)}
+.learn h2{margin-bottom:var(--space-32)}
+.learn li{display:flex;gap:var(--space-12);color:var(--color-gray-700)}
+.learn li .ck{color:var(--color-accent);flex-shrink:0;margin-top:3px}
+.curriculum{background:var(--color-gray-50)}
+.curriculum h2{margin-bottom:var(--space-32)}
+.mod{display:flex;align-items:center;justify-content:space-between;padding:var(--space-16) var(--space-24);background:#fff;border:1px solid var(--color-gray-200);border-radius:var(--radius-lg);margin-bottom:var(--space-12)}
+.mod .mi{display:flex;align-items:center;gap:var(--space-16)}
+.mod .num{width:30px;height:30px;border-radius:var(--radius-full);background:var(--color-bg-light);color:var(--color-primary);display:grid;place-items:center;font-weight:var(--font-weight-bold);font-size:14px}
+.mod .mt{font-weight:var(--font-weight-medium);color:var(--color-gray-900)}
+.mod .ml{font-size:13px;color:var(--color-gray-400)}
+.related .section-head{display:flex;align-items:end;justify-content:space-between;margin-bottom:var(--space-32)}
+
+/* Cart */
+.page-head{margin:var(--space-48) 0 var(--space-32)}
+.page-head p{color:var(--color-gray-500);margin-top:var(--space-4)}
+.cart-grid{display:grid;grid-template-columns:1fr 360px;gap:var(--space-32);align-items:start;padding-bottom:var(--space-64)}
+.lines{display:flex;flex-direction:column;gap:var(--space-16)}
+.line{display:grid;grid-template-columns:96px 1fr auto;gap:var(--space-16);background:#fff;border:1px solid var(--color-gray-200);border-radius:var(--radius-lg);padding:var(--space-16)}
+.line .thumb{width:96px;height:64px;border-radius:var(--radius-base);background:linear-gradient(135deg,var(--color-primary),var(--color-accent));color:#fff;font-size:11px;font-weight:var(--font-weight-semibold);display:grid;place-items:center;text-align:center;padding:var(--space-8)}
+.line .info h4{color:var(--color-gray-900);margin-bottom:var(--space-4)}
+.line .info .store-tag{font-size:11px;font-weight:var(--font-weight-semibold);text-transform:uppercase;letter-spacing:.04em;color:var(--store-accent)}
+.line .info .tier{font-size:13px;color:var(--color-gray-500);margin-top:2px}
+.line .info .unit{font-size:13px;color:var(--color-gray-400);margin-top:var(--space-8)}
+.line .right{display:flex;flex-direction:column;align-items:flex-end;justify-content:space-between;gap:var(--space-12)}
+.line .lt{font-weight:var(--font-weight-bold);color:var(--color-gray-900)}
+.stepper{display:flex;align-items:center;border:1px solid var(--color-gray-300);border-radius:var(--radius-base);overflow:hidden}
+.stepper button{width:30px;height:30px;border:none;background:#fff;color:var(--color-gray-700);cursor:pointer;font-size:16px}
+.stepper button:hover{background:var(--color-gray-100)}
+.stepper .qv{min-width:34px;text-align:center;font-weight:var(--font-weight-semibold);font-size:14px}
+.remove{background:none;border:none;color:var(--color-gray-400);cursor:pointer;font-size:13px}
+.remove:hover{color:var(--color-error)}
+.summary{background:#fff;border:1px solid var(--color-gray-200);border-radius:var(--radius-lg);padding:var(--space-24);position:sticky;top:calc(var(--nav-height) + var(--space-24))}
+.summary h3{margin-bottom:var(--space-16)}
+.srow{display:flex;justify-content:space-between;padding:var(--space-8) 0;color:var(--color-gray-600);font-size:15px}
+.srow.total{border-top:1px solid var(--color-gray-200);margin-top:var(--space-8);padding-top:var(--space-16);font-weight:var(--font-weight-bold);color:var(--color-gray-900);font-size:20px}
+.summary .note{font-size:12px;color:var(--color-gray-400);margin:var(--space-12) 0 var(--space-16)}
+.summary .cont{display:block;text-align:center;margin-top:var(--space-16);font-size:14px;font-weight:var(--font-weight-medium)}
+.cart-empty{background:#fff;border:1px solid var(--color-gray-200);border-radius:var(--radius-lg);padding:var(--space-64) var(--space-32);text-align:center;margin-bottom:var(--space-64)}
+.cart-empty h3{margin-bottom:var(--space-8)}.cart-empty p{margin-bottom:var(--space-24)}
+
+/* Account */
+.auth-card{max-width:420px;margin:var(--space-48) auto var(--space-64);background:#fff;border:1px solid var(--color-gray-200);border-radius:var(--radius-lg);padding:var(--space-32);box-shadow:var(--shadow-sm)}
+.auth-card .mark-lg{width:48px;height:48px;border-radius:var(--radius-base);background:linear-gradient(135deg,var(--color-primary),var(--color-accent));display:grid;place-items:center;color:#fff;font-weight:var(--font-weight-bold);margin-bottom:var(--space-16)}
+.auth-card h1{font-size:26px;margin-bottom:var(--space-8)}
+.auth-card .sub{color:var(--color-gray-500);font-size:15px;margin-bottom:var(--space-24)}
+.field{margin-bottom:var(--space-16)}
+.field label{display:block;font-size:13px;font-weight:var(--font-weight-semibold);color:var(--color-gray-700);margin-bottom:var(--space-8)}
+.field input{width:100%;padding:var(--space-12) var(--space-16);border:1px solid var(--color-gray-300);border-radius:var(--radius-base);font-size:15px;font-family:inherit}
+.field input:focus{outline:none;border-color:var(--color-primary)}
+.hint{font-size:13px;color:var(--color-gray-400);margin-top:var(--space-16);text-align:center}
+.oauth-note{font-size:12px;color:var(--color-gray-400);background:var(--color-gray-50);border:1px solid var(--color-gray-200);border-radius:var(--radius-base);padding:var(--space-12);margin-top:var(--space-24)}
+.account-grid{max-width:820px;margin:var(--space-48) auto var(--space-64);display:grid;gap:var(--space-24)}
+.acct-head{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:var(--space-16)}
+.profile{display:flex;align-items:center;gap:var(--space-16)}
+.avatar{width:52px;height:52px;border-radius:var(--radius-full);background:linear-gradient(135deg,var(--color-primary),var(--color-accent));color:#fff;display:grid;place-items:center;font-weight:var(--font-weight-bold);font-size:18px}
+.profile .who .n{font-weight:var(--font-weight-bold);color:var(--color-gray-900);font-size:18px}
+.profile .who .e{color:var(--color-gray-500);font-size:14px}
+.card{background:#fff;border:1px solid var(--color-gray-200);border-radius:var(--radius-lg);padding:var(--space-24)}
+.card h3{margin-bottom:var(--space-16)}
+.order{display:grid;grid-template-columns:56px 1fr auto;gap:var(--space-16);align-items:center;padding:var(--space-16) 0;border-bottom:1px solid var(--color-gray-100)}
+.order:last-child{border-bottom:none}
+.order .oc{width:56px;height:40px;border-radius:var(--radius-base);background:linear-gradient(135deg,var(--color-primary),var(--color-accent));color:#fff;font-size:10px;font-weight:var(--font-weight-semibold);display:grid;place-items:center;text-align:center;padding:4px}
+.order .om h4{color:var(--color-gray-900);font-size:16px}
+.order .om .meta{font-size:13px;color:var(--color-gray-400)}
+.order .oa{text-align:right}.order .oa .amt{font-weight:var(--font-weight-bold);color:var(--color-gray-900)}.order .oa a{font-size:13px;font-weight:var(--font-weight-semibold)}
+
+/* footer */
+.footer{background:linear-gradient(115deg,var(--color-primary) 0%,var(--color-accent) 100%);color:#fff;padding:var(--space-48) 0}
+.footer .brand{color:#fff;font-size:22px}
+.footer .brand .mark{background:rgb(255 255 255 / 22%)}
+.footer .tagline{color:rgb(255 255 255 / 85%);max-width:36ch;margin-top:var(--space-16)}
+.footer .divider{height:1px;background:rgb(255 255 255 / 20%);margin:var(--space-32) 0}
+.footer .fbottom{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:var(--space-12);font-size:14px;color:rgb(255 255 255 / 78%)}
+
+.toast{position:fixed;bottom:var(--space-24);left:50%;transform:translateX(-50%) translateY(20px);background:var(--color-gray-900);color:#fff;padding:var(--space-12) var(--space-24);border-radius:var(--radius-lg);box-shadow:var(--shadow-xl);opacity:0;pointer-events:none;transition:all var(--transition-normal);font-size:14px;z-index:100}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+@media (width <= 900px){.store-grid,.grid-3{grid-template-columns:1fr 1fr}.product-detail{grid-template-columns:1fr;gap:var(--space-32)}.learn ul{grid-template-columns:1fr}.cart-grid{grid-template-columns:1fr}.summary{position:static}.nav-links{display:none}}
+@media (width <= 768px){:root{--space-48:24px;--space-64:32px}.container{padding:0 var(--space-16)}h1{font-size:30px}.hub-hero h1{font-size:34px}.store-grid,.grid-3{grid-template-columns:1fr}.tiers{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<header class="nav">
+  <div class="container">
+    <a class="brand" href="#/">
+      <span class="mark">SB</span><span>Tech Labs</span><span class="store" id="storeLabel">Stores</span>
+    </a>
+    <nav class="nav-links"><a href="#/">Stores</a><a href="#/">Paths</a><a href="#/">About</a></nav>
+    <div class="nav-actions">
+      <a href="#/account" class="acct-link">Account</a>
+      <a class="icon-btn" href="#/cart" aria-label="Cart">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+        <span class="cart-count" id="cartCount">0</span>
+      </a>
+    </div>
+  </div>
+</header>
+
+<main id="view"></main>
+
+<footer class="footer">
+  <div class="container">
+    <div class="brand"><span class="mark">SB</span><span>Tech Labs</span></div>
+    <p class="tagline">Expert Adobe consulting services. Custom solutions. Seamless integrations.</p>
+    <div class="divider"></div>
+    <div class="fbottom">
+      <span>© 2026 SB Tech Labs. All rights reserved.</span>
+      <span>Built with Adobe Edge Delivery Services</span>
+    </div>
+  </div>
+</footer>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const DATA = {"brand": {"name": "SB Tech Labs", "tagline": "Expert Adobe consulting services. Custom solutions. Seamless integrations.", "currency": "USD"}, "pricingLadder": {"beginner": [{"name": "Basic", "format": "PDF", "price": 1, "compareAt": 29}, {"name": "Pro", "format": "PDF + Video", "price": 1, "compareAt": 59}, {"name": "Bundle", "format": "PDF + Video + Repo", "price": 1, "compareAt": 99}], "intermediate": [{"name": "Basic", "format": "PDF", "price": 2, "compareAt": 49}, {"name": "Pro", "format": "PDF + Video", "price": 2, "compareAt": 89}, {"name": "Bundle", "format": "PDF + Video + Repo", "price": 2, "compareAt": 149}], "advanced": [{"name": "Basic", "format": "PDF", "price": 3, "compareAt": 69}, {"name": "Pro", "format": "PDF + Video", "price": 3, "compareAt": 119}, {"name": "Bundle", "format": "PDF + Video + Repo", "price": 3, "compareAt": 199}]}, "stores": [{"id": "eds", "name": "EDS Courses", "subdomain": "eds.sbtechlabs.blog", "provider": "shopify", "accent": "#0891b2", "tagline": "Master Adobe Edge Delivery Services, from architecture to shipping.", "collections": [{"id": "fundamentals", "name": "Fundamentals"}, {"id": "authoring", "name": "Authoring"}, {"id": "blocks", "name": "Blocks and Components"}, {"id": "performance", "name": "Performance"}, {"id": "edge", "name": "Edge and Integrations"}], "courses": [{"id": "eds-architecture", "handle": "eds-architecture", "title": "EDS Architecture Explained", "subtitle": "How Edge Delivery Services works end to end, from source docs to the edge.", "collection": "fundamentals", "level": "beginner", "status": "active", "format": "PDF + Video", "modules": 5, "duration": "1.8 hrs"}, {"id": "eds-getting-started", "handle": "getting-started", "title": "Getting Started: Repos, Preview, Publish", "subtitle": "Set up a project and take your first page from draft to live.", "collection": "fundamentals", "level": "beginner", "status": "active", "format": "PDF + Video", "modules": 4, "duration": "1.4 hrs"}, {"id": "eds-dalive-overview", "handle": "dalive-authoring-overview", "title": "DA.live Authoring Overview", "subtitle": "The document authoring model and how content maps to pages.", "collection": "authoring", "level": "beginner", "status": "active", "format": "PDF + Video", "modules": 4, "duration": "1.5 hrs"}, {"id": "eds-sections-metadata", "handle": "sections-and-metadata", "title": "Sections, Blocks and Metadata", "subtitle": "Structure a document so authors and code agree.", "collection": "authoring", "level": "beginner", "status": "active", "format": "PDF", "modules": 4, "duration": "1.2 hrs"}, {"id": "eds-blocks", "handle": "blocks-and-components", "title": "Blocks and Components", "subtitle": "Build production ready EDS blocks, from decoration patterns to performance and authoring UX.", "collection": "blocks", "level": "intermediate", "status": "active", "format": "PDF + Video", "modules": 6, "duration": "3.5 hrs", "whatYouLearn": ["Write clean decorate() blocks that stay portable across projects", "Structure CSS with tokens so blocks match any brand theme", "Load data and lazy assets without hurting Core Web Vitals", "Design authoring UX that content teams actually enjoy", "Handle blocks with variants, config, and section metadata", "Ship with a repeatable review and QA checklist"], "curriculum": [{"title": "Anatomy of an EDS block", "note": "Decoration lifecycle and DOM contract", "length": "22 min"}, {"title": "Styling with design tokens", "note": "Theme-safe CSS and responsive rules", "length": "28 min"}, {"title": "Blocks with variants and config", "note": "Reading options and section metadata", "length": "31 min"}, {"title": "Data and lazy loading", "note": "Fetch patterns and performance budget", "length": "35 min"}, {"title": "Authoring experience", "note": "Making blocks friendly in the document", "length": "26 min"}, {"title": "Review, QA and shipping", "note": "A repeatable checklist for release", "length": "18 min"}]}, {"id": "eds-variants", "handle": "blocks-variants-config", "title": "Blocks with Variants and Config", "subtitle": "One block, many looks, driven by content and metadata.", "collection": "blocks", "level": "intermediate", "status": "active", "format": "PDF + Video", "modules": 5, "duration": "2.2 hrs"}, {"id": "eds-tokens", "handle": "styling-design-tokens", "title": "Styling with Design Tokens", "subtitle": "Theme-safe CSS that adapts a block to any brand.", "collection": "blocks", "level": "intermediate", "status": "active", "format": "PDF + Video", "modules": 4, "duration": "1.9 hrs"}, {"id": "eds-cwv", "handle": "core-web-vitals", "title": "Core Web Vitals for EDS", "subtitle": "Hit green scores and keep them there.", "collection": "performance", "level": "advanced", "status": "active", "format": "PDF + Video", "modules": 5, "duration": "2.6 hrs"}, {"id": "eds-workers", "handle": "cloudflare-workers-eds", "title": "Cloudflare Workers with EDS", "subtitle": "Rewrite, route, and extend your site at the edge.", "collection": "edge", "level": "advanced", "status": "active", "format": "PDF + Video", "modules": 5, "duration": "2.8 hrs"}, {"id": "eds-seo-geo", "handle": "seo-geo-llms", "title": "SEO, GEO and llms.txt on EDS", "subtitle": "Rank in search and show up in AI answers.", "collection": "edge", "level": "intermediate", "status": "active", "format": "PDF + Video", "modules": 4, "duration": "2.0 hrs"}]}, {"id": "workfront", "name": "Workfront Courses", "subdomain": "workfront.sbtechlabs.blog", "provider": "shopify", "accent": "#1e40af", "tagline": "Run work at scale with Adobe Workfront, from projects to administration.", "collections": [{"id": "fundamentals", "name": "Fundamentals"}, {"id": "building", "name": "Building Blocks"}, {"id": "approvals", "name": "Proof and Approvals"}, {"id": "reporting", "name": "Reporting"}, {"id": "admin", "name": "Administration"}], "courses": [{"id": "wf-architecture", "handle": "workfront-architecture", "title": "Workfront Architecture and Concepts", "subtitle": "The object model and how work flows through the system.", "collection": "fundamentals", "level": "beginner", "status": "active", "format": "PDF + Video", "modules": 5, "duration": "1.9 hrs"}, {"id": "wf-projects-tasks", "handle": "projects-tasks-issues", "title": "Projects, Tasks and Issues", "subtitle": "The core building blocks of any Workfront setup.", "collection": "fundamentals", "level": "beginner", "status": "active", "format": "PDF + Video", "modules": 4, "duration": "1.6 hrs"}, {"id": "wf-custom-forms", "handle": "custom-forms-fields", "title": "Custom Forms and Fields", "subtitle": "Capture the right data with custom forms.", "collection": "building", "level": "beginner", "status": "active", "format": "PDF", "modules": 4, "duration": "1.3 hrs"}, {"id": "wf-layout-access", "handle": "layout-templates-access", "title": "Layout Templates and Access", "subtitle": "Tailor the interface and control who sees what.", "collection": "building", "level": "intermediate", "status": "active", "format": "PDF + Video", "modules": 4, "duration": "1.8 hrs"}, {"id": "wf-approvals", "handle": "approvals-and-proofing", "title": "Approvals and Proofing", "subtitle": "Design approval flows and proofing that teams actually follow.", "collection": "approvals", "level": "intermediate", "status": "active", "format": "PDF + Video", "modules": 6, "duration": "2.7 hrs", "whatYouLearn": ["Model single and multi-stage approval processes", "Set up proofing with markups and decisions", "Route work with request queues and rules", "Notify the right people at the right step", "Report on approval status and bottlenecks", "Avoid the common approval-loop mistakes"], "curriculum": [{"title": "Approval process basics", "note": "Single vs multi-stage", "length": "24 min"}, {"title": "Proofing and markups", "note": "Decisions and versions", "length": "29 min"}, {"title": "Request queues and routing", "note": "Topics and routing rules", "length": "27 min"}, {"title": "Notifications and reminders", "note": "Keeping work moving", "length": "21 min"}, {"title": "Reporting on approvals", "note": "Status and cycle time", "length": "23 min"}, {"title": "Patterns and pitfalls", "note": "What breaks and how to fix it", "length": "19 min"}]}, {"id": "wf-reports", "handle": "reports-dashboards-filters", "title": "Reports, Dashboards and Filters", "subtitle": "Turn Workfront data into clear views.", "collection": "reporting", "level": "intermediate", "status": "active", "format": "PDF + Video", "modules": 5, "duration": "2.3 hrs"}, {"id": "wf-queues", "handle": "request-queues-routing", "title": "Request Queues and Routing", "subtitle": "Intake work cleanly and send it to the right place.", "collection": "approvals", "level": "intermediate", "status": "active", "format": "PDF + Video", "modules": 4, "duration": "1.7 hrs"}, {"id": "wf-blueprints", "handle": "blueprints-templates", "title": "Blueprints and Templates", "subtitle": "Standardize delivery with reusable project templates.", "collection": "admin", "level": "intermediate", "status": "active", "format": "PDF + Video", "modules": 4, "duration": "1.8 hrs"}, {"id": "wf-admin", "handle": "administration-essentials", "title": "Workfront Administration Essentials", "subtitle": "Set up and govern Workfront for a whole org.", "collection": "admin", "level": "advanced", "status": "active", "format": "PDF + Video", "modules": 6, "duration": "3.1 hrs"}]}, {"id": "aep", "name": "AEP Courses", "subdomain": "aep.sbtechlabs.blog", "provider": "shopify", "accent": "#0369a1", "tagline": "Build the customer data foundation with Adobe Experience Platform.", "collections": [{"id": "fundamentals", "name": "Fundamentals"}, {"id": "modeling", "name": "Data Modeling"}, {"id": "identity", "name": "Identity and Profile"}, {"id": "collection", "name": "Data Collection"}, {"id": "activation", "name": "Activation"}], "courses": [{"id": "aep-architecture", "handle": "aep-architecture", "title": "AEP Architecture Overview", "subtitle": "The platform services and how data moves through them.", "collection": "fundamentals", "level": "beginner", "status": "active", "format": "PDF + Video", "modules": 5, "duration": "1.9 hrs"}, {"id": "aep-xdm", "handle": "xdm-schemas-field-groups", "title": "XDM Schemas and Field Groups", "subtitle": "Model your data the way AEP expects.", "collection": "modeling", "level": "beginner", "status": "active", "format": "PDF + Video", "modules": 5, "duration": "2.0 hrs"}, {"id": "aep-datasets", "handle": "datasets-and-ingestion", "title": "Datasets and Ingestion", "subtitle": "Get data in with batch and streaming.", "collection": "modeling", "level": "intermediate", "status": "active", "format": "PDF + Video", "modules": 5, "duration": "2.2 hrs"}, {"id": "aep-identity", "handle": "identity-service-namespaces", "title": "Identity Service and Namespaces", "subtitle": "Stitch people together across sources.", "collection": "identity", "level": "intermediate", "status": "active", "format": "PDF + Video", "modules": 4, "duration": "1.9 hrs"}, {"id": "aep-profile", "handle": "real-time-customer-profile", "title": "Real-Time Customer Profile", "subtitle": "Unify events and attributes into one profile.", "collection": "identity", "level": "intermediate", "status": "active", "format": "PDF + Video", "modules": 5, "duration": "2.3 hrs"}, {"id": "aep-websdk", "handle": "web-sdk-datastreams", "title": "Web SDK and Datastreams", "subtitle": "Collect behavior at the edge and route it to AEP, Analytics, and more.", "collection": "collection", "level": "intermediate", "status": "active", "format": "PDF + Video", "modules": 6, "duration": "2.9 hrs", "whatYouLearn": ["Install and configure the Web SDK with Tags", "Design a datastream and route to multiple services", "Send page, product, and commerce events as XDM", "Manage ECID and identity across subdomains", "Wire consent so collection respects choices", "Debug events with the right tools"], "curriculum": [{"title": "Web SDK and the Edge Network", "note": "How Alloy works", "length": "26 min"}, {"title": "Datastream configuration", "note": "Services and mapping", "length": "30 min"}, {"title": "Sending XDM events", "note": "Page, product, commerce", "length": "32 min"}, {"title": "Identity and ECID", "note": "Cross-subdomain recognition", "length": "27 min"}, {"title": "Consent and governance", "note": "Default and updates", "length": "22 min"}, {"title": "Debugging and QA", "note": "Assurance and logs", "length": "20 min"}]}, {"id": "aep-streaming", "handle": "streaming-ingestion-http-api", "title": "Streaming Ingestion and HTTP API", "subtitle": "Send server-side events into AEP reliably.", "collection": "collection", "level": "advanced", "status": "active", "format": "PDF + Video", "modules": 5, "duration": "2.6 hrs"}, {"id": "aep-segmentation", "handle": "segmentation-audiences", "title": "Segmentation and Audiences", "subtitle": "Build audiences from profile and event data.", "collection": "activation", "level": "intermediate", "status": "active", "format": "PDF + Video", "modules": 4, "duration": "1.9 hrs"}, {"id": "aep-destinations", "handle": "destinations-activation", "title": "Destinations and Activation", "subtitle": "Push audiences to the tools that use them.", "collection": "activation", "level": "advanced", "status": "active", "format": "PDF + Video", "modules": 5, "duration": "2.5 hrs"}, {"id": "aep-governance", "handle": "data-governance-consent", "title": "Data Governance and Consent", "subtitle": "Label data and honor consent across the platform.", "collection": "fundamentals", "level": "intermediate", "status": "active", "format": "PDF + Video", "modules": 4, "duration": "1.8 hrs"}]}, {"id": "fusion", "name": "Fusion Courses", "subdomain": "fusion.sbtechlabs.blog", "provider": "custom", "accent": "#4338ca", "tagline": "Automate Adobe content operations with Workfront Fusion.", "collections": [{"id": "fundamentals", "name": "Fundamentals"}, {"id": "modules", "name": "Modules and Operators"}, {"id": "scenarios", "name": "Scenarios"}, {"id": "errors", "name": "Error Handling"}, {"id": "integrations", "name": "Integrations"}], "courses": [{"id": "fus-architecture", "handle": "fusion-architecture", "title": "Fusion Architecture and Concepts", "subtitle": "How scenarios, connections, and operations fit together.", "collection": "fundamentals", "level": "beginner", "status": "active", "format": "PDF + Video", "modules": 4, "duration": "1.6 hrs"}, {"id": "fus-first-scenario", "handle": "your-first-scenario", "title": "Your First Scenario", "subtitle": "Build, run, and schedule a working automation.", "collection": "fundamentals", "level": "beginner", "status": "active", "format": "PDF + Video", "modules": 4, "duration": "1.4 hrs"}, {"id": "fus-modules-routers", "handle": "modules-routers-filters", "title": "Modules, Routers and Filters", "subtitle": "Control flow and branch logic in a scenario.", "collection": "modules", "level": "beginner", "status": "active", "format": "PDF + Video", "modules": 5, "duration": "1.9 hrs"}, {"id": "fus-datastores", "handle": "data-stores-variables", "title": "Data Stores and Variables", "subtitle": "Hold state and pass data between runs.", "collection": "modules", "level": "intermediate", "status": "active", "format": "PDF + Video", "modules": 4, "duration": "1.8 hrs"}, {"id": "fus-arrays", "handle": "iterators-aggregators-arrays", "title": "Iterators, Aggregators and Arrays", "subtitle": "Work with collections the right way.", "collection": "modules", "level": "intermediate", "status": "active", "format": "PDF + Video", "modules": 5, "duration": "2.2 hrs"}, {"id": "fus-webhooks", "handle": "webhooks-instant-triggers", "title": "Webhooks and Instant Triggers", "subtitle": "React to events in real time.", "collection": "scenarios", "level": "intermediate", "status": "active", "format": "PDF + Video", "modules": 4, "duration": "1.7 hrs"}, {"id": "fus-errors", "handle": "error-handling-retries", "title": "Error Handling and Retries", "subtitle": "Build scenarios that fail safely and recover.", "collection": "errors", "level": "advanced", "status": "active", "format": "PDF + Video", "modules": 5, "duration": "2.4 hrs"}, {"id": "fus-custom-api", "handle": "custom-api-calls-auth", "title": "Custom API Calls and Auth", "subtitle": "Call any API and handle tokens and OAuth.", "collection": "integrations", "level": "advanced", "status": "active", "format": "PDF + Video", "modules": 5, "duration": "2.6 hrs"}, {"id": "fus-wf-aem", "handle": "workfront-to-aem", "title": "Workfront to AEM with Fusion", "subtitle": "Wire a real content pipeline from Workfront into AEM.", "collection": "integrations", "level": "advanced", "status": "active", "format": "PDF + Video", "modules": 6, "duration": "3.0 hrs", "whatYouLearn": ["Design the trigger and watch strategy", "Map Workfront fields to AEM payloads", "Authenticate to AEM with OAuth S2S", "Handle documents, folders, and metadata", "Add error handling and idempotency", "Monitor and maintain the pipeline"], "curriculum": [{"title": "Pipeline design", "note": "Triggers and watch events", "length": "28 min"}, {"title": "Field mapping", "note": "Workfront to AEM shapes", "length": "30 min"}, {"title": "AEM OAuth S2S", "note": "Tokens and allowlisting", "length": "31 min"}, {"title": "Documents and metadata", "note": "Upload and organize", "length": "29 min"}, {"title": "Resilience", "note": "Retries and idempotency", "length": "24 min"}, {"title": "Monitoring", "note": "Logs and alerts", "length": "18 min"}]}]}, {"id": "firefly", "name": "Firefly Courses", "subdomain": "firefly.sbtechlabs.blog", "provider": "custom", "accent": "#7c3aed", "tagline": "Create and automate with Adobe Firefly, from prompts to production.", "collections": [{"id": "fundamentals", "name": "Fundamentals"}, {"id": "prompting", "name": "Prompting"}, {"id": "workflows", "name": "Creative Workflows"}, {"id": "services", "name": "Firefly Services API"}, {"id": "genstudio", "name": "GenStudio"}], "courses": [{"id": "ff-overview", "handle": "firefly-overview-models", "title": "Firefly Overview and Models", "subtitle": "What Firefly can do and which model to reach for.", "collection": "fundamentals", "level": "beginner", "status": "active", "format": "PDF + Video", "modules": 4, "duration": "1.5 hrs"}, {"id": "ff-prompting", "handle": "prompting-consistent-results", "title": "Prompting for Consistent Results", "subtitle": "Get repeatable output you can actually use.", "collection": "prompting", "level": "beginner", "status": "active", "format": "PDF + Video", "modules": 4, "duration": "1.6 hrs"}, {"id": "ff-fill-expand", "handle": "generative-fill-expand", "title": "Generative Fill and Expand", "subtitle": "Edit and extend images without leaving the flow.", "collection": "workflows", "level": "beginner", "status": "active", "format": "PDF + Video", "modules": 4, "duration": "1.4 hrs"}, {"id": "ff-text-to-image", "handle": "text-to-image-essentials", "title": "Text to Image Essentials", "subtitle": "From idea to a strong first image.", "collection": "workflows", "level": "beginner", "status": "active", "format": "PDF", "modules": 3, "duration": "1.1 hrs"}, {"id": "ff-services", "handle": "firefly-services-api-basics", "title": "Firefly Services API Basics", "subtitle": "Call Firefly programmatically and automate creative tasks.", "collection": "services", "level": "intermediate", "status": "active", "format": "PDF + Video", "modules": 6, "duration": "2.8 hrs", "whatYouLearn": ["Authenticate and make your first API call", "Generate images and apply edits via API", "Use background removal and expand endpoints", "Batch tasks and handle async jobs", "Store and manage generated assets", "Keep output on brand and compliant"], "curriculum": [{"title": "API setup and auth", "note": "Credentials and tokens", "length": "25 min"}, {"title": "Generate and edit", "note": "Core endpoints", "length": "30 min"}, {"title": "Background and expand", "note": "Common operations", "length": "27 min"}, {"title": "Batch and async", "note": "Jobs at scale", "length": "29 min"}, {"title": "Asset management", "note": "Store and retrieve", "length": "23 min"}, {"title": "Brand and compliance", "note": "Safe generation", "length": "19 min"}]}, {"id": "ff-automation", "handle": "automating-assets-firefly-apis", "title": "Automating Assets with Firefly APIs", "subtitle": "Wire Firefly into a real asset pipeline.", "collection": "services", "level": "advanced", "status": "active", "format": "PDF + Video", "modules": 5, "duration": "2.5 hrs"}, {"id": "ff-custom-models", "handle": "custom-models-styles", "title": "Custom Models and Styles", "subtitle": "Train and apply your own look.", "collection": "prompting", "level": "intermediate", "status": "active", "format": "PDF + Video", "modules": 4, "duration": "1.9 hrs"}, {"id": "ff-genstudio", "handle": "content-supply-chain-genstudio", "title": "Content Supply Chain with GenStudio", "subtitle": "Plan, create, and activate content at scale.", "collection": "genstudio", "level": "advanced", "status": "active", "format": "PDF + Video", "modules": 5, "duration": "2.7 hrs"}, {"id": "ff-brand-scale", "handle": "brand-safe-generation-scale", "title": "Brand-Safe Generation at Scale", "subtitle": "Keep quality and brand control as volume grows.", "collection": "genstudio", "level": "advanced", "status": "active", "format": "PDF + Video", "modules": 4, "duration": "2.2 hrs"}]}]};
+const LADDER = DATA.pricingLadder;
+const STORES = DATA.stores;
+
+const storeById = id => STORES.find(s => s.id === id);
+const collMap = store => Object.fromEntries(store.collections.map(c => [c.id, c.name]));
+const activeCourses = store => store.courses.filter(c => c.status !== 'draft');
+const tiersFor = c => LADDER[c.level];
+const money = n => "$" + Number(n).toLocaleString();
+const cap = s => s ? s[0].toUpperCase() + s.slice(1) : s;
+
+const cart = [];        // {key, storeId, storeName, handle, title, tier, format, price, qty}
+let signedIn = false;
+let user = { name: "Shravan", email: "shravan@example.com" };
+
+const view = document.getElementById("view");
+const toast = document.getElementById("toast");
+const storeLabel = document.getElementById("storeLabel");
+
+const cartCount = () => cart.reduce((s,l)=>s+l.qty,0);
+const cartTotal = () => cart.reduce((s,l)=>s+l.price*l.qty,0);
+const paintCount = () => { document.getElementById("cartCount").textContent = cartCount(); };
+function showToast(m){ toast.textContent = m; toast.classList.add("show"); setTimeout(()=>toast.classList.remove("show"),1600); }
+function setAccent(hex){ document.documentElement.style.setProperty("--store-accent", hex || "#1e40af"); }
+
+function cardHTML(storeId, c){
+  const t = tiersFor(c)[0];
+  return `<a class="course-card" href="#/store/${storeId}/course/${c.handle}">
+    <div class="cc-cover">${c.title}<span class="fmt">${c.format}</span></div>
+    <div class="cc-body">
+      <span class="cc-badge">${cap(c.level)}</span>
+      <h4>${c.title}</h4>
+      <p class="cc-desc">${c.subtitle}</p>
+      <p class="cc-meta">${c.modules} modules · ${c.duration}</p>
+      <div class="cc-foot">
+        <span class="cc-price"><span class="from">from</span> ${money(t.price)}${t.compareAt?`<span class="was">${money(t.compareAt)}</span>`:""}</span>
+        <span class="cc-view">View →</span>
+      </div>
+    </div></a>`;
+}
+
+/* ---------- Hub ---------- */
+function renderHub(){
+  setAccent();
+  storeLabel.textContent = "Marketplace";
+  view.innerHTML = `
+    <section class="hub-hero"><div class="container">
+      <div class="eyebrow">SB Tech Labs Store</div>
+      <h1>Adobe learning, one account across every store</h1>
+      <p>Pick a store to browse courses. Sign in once and your cart and orders follow you across all of them.</p>
+    </div></section>
+    <section class="stores"><div class="container">
+      <div class="store-grid">
+        ${STORES.map(s=>`
+          <a class="store-card" href="#/store/${s.id}">
+            <div class="band" style="background:linear-gradient(90deg, ${s.accent}, var(--color-accent-light))"></div>
+            <div class="sc-body">
+              <div class="sc-top">
+                <span class="sc-name">${s.name.replace(' Courses','')}</span>
+                <span class="sc-tag">${s.provider === 'shopify' ? 'Shopify' : 'Custom'}</span>
+              </div>
+              <p class="sc-desc">${s.tagline}</p>
+              <div class="sc-foot">
+                <span class="sc-count">${activeCourses(s).length} courses</span>
+                <span class="sc-enter" style="color:${s.accent}">Enter store →</span>
+              </div>
+            </div>
+          </a>`).join("")}
+      </div>
+    </div></section>`;
+}
+
+/* ---------- PLP ---------- */
+const plp = { topic:"all", level:"all" };
+function renderPLP(storeId){
+  const store = storeById(storeId);
+  if(!store){ renderHub(); return; }
+  setAccent(store.accent);
+  storeLabel.textContent = store.name;
+  const names = collMap(store);
+  const courses = activeCourses(store);
+
+  view.innerHTML = `
+    <section class="plp-hero"><div class="container">
+      <div class="crumb"><a href="#/">Stores</a> / ${store.name.replace(' Courses','')}</div>
+      <div class="eyebrow">${store.name}</div>
+      <h1>${store.name.replace(' Courses','')}</h1>
+      <p>${store.tagline} ${courses.length} courses across ${store.collections.length} topics.</p>
+    </div></section>
+    <section class="filters"><div class="container">
+      <div class="filter-group" data-group="topic"><span class="fl">Topic</span>
+        <button class="pill" data-topic="all">All</button>
+        ${store.collections.map(c=>`<button class="pill" data-topic="${c.id}">${c.name}</button>`).join("")}
+      </div>
+      <div class="filter-group" data-group="level"><span class="fl">Level</span>
+        <button class="pill" data-level="all">All</button>
+        <button class="pill" data-level="beginner">Beginner</button>
+        <button class="pill" data-level="intermediate">Intermediate</button>
+        <button class="pill" data-level="advanced">Advanced</button>
+      </div>
+    </div></section>
+    <section class="results"><div class="container">
+      <div class="results-head"><h2>Courses</h2><span class="count"></span></div>
+      <div class="grid-3" id="grid"></div>
+    </div></section>`;
+
+  const grid = view.querySelector("#grid");
+  const count = view.querySelector(".count");
+  function apply(){
+    view.querySelectorAll('[data-group="topic"] .pill').forEach(p=>p.classList.toggle("active",p.dataset.topic===plp.topic));
+    view.querySelectorAll('[data-group="level"] .pill').forEach(p=>p.classList.toggle("active",p.dataset.level===plp.level));
+    const list = courses.filter(c=>(plp.topic==="all"||c.collection===plp.topic)&&(plp.level==="all"||c.level===plp.level));
+    count.textContent = `Showing ${list.length} of ${courses.length} courses`;
+    grid.innerHTML = list.length ? list.map(c=>cardHTML(storeId,c)).join("") : `<p class="empty">No courses match these filters. Try clearing one.</p>`;
+  }
+  view.querySelectorAll(".filter-group").forEach(g=>{
+    g.addEventListener("click",e=>{ const p=e.target.closest(".pill"); if(!p) return; plp[g.dataset.group]=p.dataset[g.dataset.group]; apply(); });
+  });
+  apply();
+}
+
+/* ---------- PDP ---------- */
+function renderPDP(storeId, handle){
+  const store = storeById(storeId);
+  if(!store){ renderHub(); return; }
+  const c = activeCourses(store).find(x=>x.handle===handle);
+  if(!c){ renderPLP(storeId); return; }
+  setAccent(store.accent);
+  storeLabel.textContent = store.name;
+  const names = collMap(store);
+  const tiers = tiersFor(c);
+  let selected = tiers.find(t=>t.name==="Pro") || tiers[0];
+
+  view.innerHTML = `
+    <div class="container">
+      <nav class="breadcrumb"><ol>
+        <li><a href="#/">Stores</a></li>
+        <li><a href="#/store/${storeId}">${store.name.replace(' Courses','')}</a></li>
+        <li>${c.title}</li>
+      </ol></nav>
+      <section class="product-detail">
+        <div class="product-gallery"><div class="cover"><div style="text-align:center"><div class="k">${cap(c.level)} course</div><div class="big">${c.title}</div></div></div><span class="play">▶ Preview lesson</span></div>
+        <div class="product-info">
+          <div class="badges"><span class="badge level">${cap(c.level)}</span><span class="badge format">${c.format}</span></div>
+          <h1>${c.title}</h1>
+          <p class="subtitle">${c.subtitle}</p>
+          <div class="meta-row">
+            <div class="m"><div class="l">Level</div><div class="v">${cap(c.level)}</div></div>
+            <div class="m"><div class="l">Format</div><div class="v">${c.format}</div></div>
+            <div class="m"><div class="l">Content</div><div class="v">${c.modules} modules · ${c.duration}</div></div>
+          </div>
+          <div class="variant-group"><div class="gl">Choose your tier</div>
+            <div class="tiers" id="tiers">${tiers.map(t=>`<div class="tier${t.name===selected.name?' active':''}" data-name="${t.name}"><div class="tn">${t.name}</div><div class="td">${t.format}</div><div class="tp">${money(t.price)}</div></div>`).join("")}</div>
+          </div>
+          <div class="price-row" id="priceRow"></div>
+          <div class="cta-row"><button class="button block" id="addBtn" style="background:${store.accent}">Add to cart</button><a class="button secondary" href="#">Preview</a></div>
+        </div>
+      </section>
+    </div>
+    ${c.whatYouLearn?`<section class="section learn"><div class="container"><h2>What you will learn</h2><ul>${c.whatYouLearn.map(x=>`<li><span class="ck">✓</span><span>${x}</span></li>`).join("")}</ul></div></section>`:""}
+    ${c.curriculum?`<section class="section curriculum"><div class="container"><h2>Course contents</h2>${c.curriculum.map((m,i)=>`<div class="mod"><div class="mi"><span class="num">${i+1}</span><div><div class="mt">${m.title}</div><div class="ml">${m.note}</div></div></div><span class="ml">${m.length}</span></div>`).join("")}</div></section>`:""}
+    <section class="section related"><div class="container"><div class="section-head"><h2>Continue the path</h2><a href="#/store/${storeId}">View all courses →</a></div>
+      <div class="grid-3">${activeCourses(store).filter(x=>x.collection===c.collection&&x.handle!==c.handle).slice(0,3).map(x=>cardHTML(storeId,x)).join("")}</div>
+    </div></section>`;
+
+  const tiersEl = view.querySelector("#tiers");
+  const priceRow = view.querySelector("#priceRow");
+  function paintPrice(){
+    priceRow.innerHTML = `<span class="price">${money(selected.price)}</span>${selected.compareAt?`<span class="compare">${money(selected.compareAt)}</span><span class="save">Save ${Math.round((1-selected.price/selected.compareAt)*100)}%</span>`:""}`;
+  }
+  tiersEl.addEventListener("click",e=>{ const el=e.target.closest(".tier"); if(!el) return; tiersEl.querySelectorAll(".tier").forEach(x=>x.classList.remove("active")); el.classList.add("active"); selected=tiers.find(t=>t.name===el.dataset.name); paintPrice(); });
+  view.querySelector("#addBtn").addEventListener("click",()=>{
+    const key=storeId+"::"+c.handle+"::"+selected.name;
+    const ex=cart.find(l=>l.key===key);
+    if(ex) ex.qty++; else cart.push({key,storeId,storeName:store.name.replace(' Courses',''),handle:c.handle,title:c.title,tier:selected.name,format:selected.format,price:selected.price,qty:1});
+    paintCount(); showToast(selected.name+" tier added to cart");
+  });
+  paintPrice();
+}
+
+/* ---------- Cart ---------- */
+function renderCart(){
+  storeLabel.textContent = "Cart";
+  if(!cart.length){
+    view.innerHTML = `<div class="container"><div class="page-head"><h1>Your cart</h1></div>
+      <div class="cart-empty"><h3>Your cart is empty</h3><p>Pick a store and add a course to get started.</p><a class="button" href="#/">Browse stores</a></div></div>`;
+    return;
+  }
+  const units = cartCount();
+  view.innerHTML = `<div class="container">
+    <div class="page-head"><h1>Your cart</h1><p>${units} item${units>1?"s":""} across ${new Set(cart.map(l=>l.storeId)).size} store(s)</p></div>
+    <div class="cart-grid">
+      <div class="lines">${cart.map((it,i)=>`
+        <div class="line">
+          <div class="thumb">${it.title}</div>
+          <div class="info"><span class="store-tag">${it.storeName}</span><h4>${it.title}</h4><div class="tier">${it.tier} tier · ${it.format}</div><div class="unit">${money(it.price)} each</div></div>
+          <div class="right"><div class="lt">${money(it.price*it.qty)}</div>
+            <div class="stepper"><button data-act="dec" data-i="${i}">−</button><span class="qv">${it.qty}</span><button data-act="inc" data-i="${i}">+</button></div>
+            <button class="remove" data-act="rm" data-i="${i}">Remove</button>
+          </div>
+        </div>`).join("")}
+      </div>
+      <aside class="summary">
+        <h3>Order summary</h3>
+        <div class="srow"><span>Subtotal</span><span>${money(cartTotal())}</span></div>
+        <div class="srow"><span>Tax</span><span>Calculated at checkout</span></div>
+        <div class="srow total"><span>Total</span><span>${money(cartTotal())}</span></div>
+        <p class="note">Digital courses. Access is emailed after purchase.</p>
+        <button class="button block" id="checkoutBtn">Checkout</button>
+        <a class="cont" href="#/">Continue shopping</a>
+      </aside>
+    </div></div>`;
+
+  view.querySelector(".lines").addEventListener("click",e=>{
+    const b=e.target.closest("[data-act]"); if(!b) return;
+    const i=+b.dataset.i;
+    if(b.dataset.act==="inc") cart[i].qty++;
+    if(b.dataset.act==="dec") cart[i].qty=Math.max(1,cart[i].qty-1);
+    if(b.dataset.act==="rm") cart.splice(i,1);
+    paintCount(); renderCart();
+  });
+  view.querySelector("#checkoutBtn").addEventListener("click",()=>{
+    const stores = [...new Set(cart.map(l=>l.storeId))];
+    showToast("Checkout handoff per store: " + stores.join(", "));
+  });
+}
+
+/* ---------- Account ---------- */
+function renderAccount(){
+  storeLabel.textContent = "Account";
+  setAccent();
+  if(!signedIn){
+    view.innerHTML = `<div class="container"><div class="auth-card">
+      <div class="mark-lg">SB</div>
+      <h1>Sign in or create your account</h1>
+      <p class="sub">Enter your email and we will send a one-time code. One account works across every store.</p>
+      <div class="field"><label for="email">Email address</label><input id="email" type="email" placeholder="you@example.com"></div>
+      <button class="button block" id="continueBtn">Continue with email</button>
+      <p class="hint">No password needed.</p>
+      <div class="oauth-note">Sign in is handled by Shopify New Customer Accounts using a secure passwordless flow. In the live site you go to the hosted login to enter your code, then return here.</div>
+    </div></div>`;
+    view.querySelector("#continueBtn").addEventListener("click",()=>{
+      const email=view.querySelector("#email").value.trim();
+      if(!email){ view.querySelector("#email").focus(); return; }
+      user.email=email; user.name=email.split("@")[0];
+      signedIn=true; renderAccount(); showToast("Signed in");
+    });
+    return;
+  }
+  const initials=(user.name[0]||"U").toUpperCase();
+  view.innerHTML = `<div class="container"><div class="account-grid">
+    <div class="acct-head">
+      <div class="profile"><div class="avatar">${initials}</div><div class="who"><div class="n">${user.name}</div><div class="e">${user.email}</div></div></div>
+      <button class="button secondary" id="signout">Sign out</button>
+    </div>
+    <div class="card"><h3>Order history</h3>
+      <div class="order"><div class="oc">EDS</div><div class="om"><h4>Blocks and Components</h4><div class="meta">EDS · Order #1042 · 12 Jun 2026 · Pro tier</div></div><div class="oa"><div class="amt">$1</div><a href="#">Access</a></div></div>
+      <div class="order"><div class="oc">AEP</div><div class="om"><h4>Web SDK and Datastreams</h4><div class="meta">AEP · Order #1039 · 3 Jun 2026 · Pro tier</div></div><div class="oa"><div class="amt">$2</div><a href="#">Access</a></div></div>
+      <div class="order"><div class="oc">Fusion</div><div class="om"><h4>Workfront to AEM with Fusion</h4><div class="meta">Fusion · Order #1035 · 28 May 2026 · Bundle tier</div></div><div class="oa"><div class="amt">$3</div><a href="#">Access</a></div></div>
+    </div>
+    <div class="card"><h3>Profile</h3>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:var(--space-16)">
+        <div><div style="font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--color-gray-400)">Name</div><div style="font-weight:500;margin-top:2px">${user.name}</div></div>
+        <div><div style="font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--color-gray-400)">Email</div><div style="font-weight:500;margin-top:2px">${user.email}</div></div>
+        <div><div style="font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--color-gray-400)">Stores used</div><div style="font-weight:500;margin-top:2px">3</div></div>
+        <div><div style="font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--color-gray-400)">Courses owned</div><div style="font-weight:500;margin-top:2px">3</div></div>
+      </div>
+    </div>
+  </div></div>`;
+  view.querySelector("#signout").addEventListener("click",()=>{ signedIn=false; renderAccount(); });
+}
+
+/* ---------- router ---------- */
+function router(){
+  const hash = location.hash || "#/";
+  let m;
+  if((m = hash.match(/^#\/store\/([^/]+)\/course\/(.+)$/))) return renderPDP(m[1], m[2]);
+  if((m = hash.match(/^#\/store\/([^/]+)$/))) return renderPLP(m[1]);
+  if(hash === "#/cart") return renderCart();
+  if(hash === "#/account") return renderAccount();
+  return renderHub();
+}
+window.addEventListener("hashchange",()=>{ router(); window.scrollTo(0,0); });
+paintCount();
+router();
+</script>
+</body>
+</html>
